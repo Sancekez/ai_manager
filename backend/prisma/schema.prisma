@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  OWNER
+}
+
+enum Plan {
+  TRIAL
+  STARTER
+  PRO
+}
+
+enum ConversationStatus {
+  OPEN
+  RESOLVED
+  HANDED_OFF
+}
+
+enum MessageRole {
+  USER
+  BOT
+  HUMAN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(OWNER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clients  Client[]
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String   @unique
+  userAgent    String?
+  ip           String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Client {
+  id              String    @id @default(uuid())
+  userId          String
+  igAccountId     String    @unique
+  igUsername       String
+  igAccessToken   String    // AES-256 encrypted
+  shopName        String
+  shopDescription String?
+  shopContacts    String?
+  botEnabled      Boolean   @default(false)
+  botName         String    @default("Ассистент")
+  offHoursOnly    Boolean   @default(true)
+  workdayStart    Int       @default(9)   // hour 0-23
+  workdayEnd      Int       @default(21)  // hour 0-23
+  plan            Plan      @default(TRIAL)
+  monthlyMessageCount Int   @default(0)
+  monthlyResetAt  DateTime  @default(now())
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  faqs          Faq[]
+  conversations Conversation[]
+  dailyStats    DailyStats[]
+
+  @@index([userId])
+  @@index([igAccountId])
+  @@map("clients")
+}
+
+model Faq {
+  id        String   @id @default(uuid())
+  clientId  String
+  question  String
+  answer    String
+  priority  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([clientId, priority])
+  @@map("faqs")
+}
+
+model Conversation {
+  id        String             @id @default(uuid())
+  clientId  String
+  igUserId  String
+  status    ConversationStatus @default(OPEN)
+  handedOff Boolean            @default(false)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  client   Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([clientId, igUserId])
+  @@index([clientId])
+  @@index([clientId, status])
+  @@map("conversations")
+}
+
+model Message {
+  id             String      @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  igMessageId    String?     @unique
+  isOffHours     Boolean     @default(false)
+  aiModel        String?
+  aiTokensUsed   Int?
+  aiLatencyMs    Int?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model DailyStats {
+  id                 String   @id @default(uuid())
+  clientId           String
+  date               DateTime @db.Date
+  totalMessages      Int      @default(0)
+  botMessages        Int      @default(0)
+  humanMessages      Int      @default(0)
+  offHoursMessages   Int      @default(0)
+  offHoursBotReplies Int      @default(0)
+  handoffCount       Int      @default(0)
+  newConversations   Int      @default(0)
+  avgResponseMs      Int      @default(0)
+  totalTokensUsed    Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, date])
+  @@index([clientId])
+  @@index([clientId, date])
+  @@map("daily_stats")
+}

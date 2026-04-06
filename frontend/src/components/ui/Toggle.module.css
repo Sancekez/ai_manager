@@ -1,0 +1,43 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.trackChecked {
+  background: var(--accent);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform 0.2s;
+}
+
+.thumbChecked {
+  transform: translateX(18px);
+}
+
+.label {
+  font-size: 14px;
+  color: var(--text);
+  user-select: none;
+}

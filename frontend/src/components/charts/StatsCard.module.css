@@ -1,0 +1,25 @@
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  background: var(--bg);
+}
+
+.value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.extra {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}

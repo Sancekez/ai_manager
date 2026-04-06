@@ -1,0 +1,48 @@
+.container {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 240px;
+  max-width: 400px;
+  animation: slideIn 0.2s ease-out;
+}
+
+.success {
+  border-left: 3px solid var(--success);
+}
+
+.danger {
+  border-left: 3px solid var(--danger);
+}
+
+.warning {
+  border-left: 3px solid var(--warning);
+}
+
+.neutral {
+  border-left: 3px solid var(--border);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

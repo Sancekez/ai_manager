@@ -1,0 +1,527 @@
+{
+  "info": {
+    "name": "InstaBot MVP API",
+    "_postman_id": "instabot-mvp-collection",
+    "description": "Full API collection for InstaBot MVP — Instagram DM automation via AI",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "faqId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "conversationId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                  "  pm.test('Login successful — tokens saved', function() {",
+                  "    pm.expect(json.accessToken).to.be.a('string');",
+                  "    pm.expect(json.refreshToken).to.be.a('string');",
+                  "    pm.expect(json.user).to.have.property('email');",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', json.refreshToken);",
+                  "  pm.test('Tokens refreshed', function() {",
+                  "    pm.expect(json.accessToken).to.be.a('string');",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "GET All Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  if (Array.isArray(json) && json.length > 0) {",
+                  "    pm.collectionVariables.set('clientId', json[0].id);",
+                  "    pm.test('First clientId saved', function() {",
+                  "      pm.expect(json[0].id).to.be.a('string');",
+                  "    });",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"igAccountId\": \"new_ig_account_123\",\n  \"igUsername\": \"new_test_shop\",\n  \"igAccessToken\": \"EAABx...test_token\",\n  \"shopName\": \"Test Shop\",\n  \"shopDescription\": \"Магазин одежды в Алматы\",\n  \"shopContacts\": \"+7 777 123 4567\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients"]
+            }
+          }
+        },
+        {
+          "name": "GET Client by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Client",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"botName\": \"Ассистент Алматы\",\n  \"offHoursOnly\": true,\n  \"workdayStart\": 9,\n  \"workdayEnd\": 21,\n  \"shopDescription\": \"Обновлённое описание магазина\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Toggle Bot",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/toggle-bot",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "toggle-bot"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Client",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "FAQ",
+      "item": [
+        {
+          "name": "GET FAQs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  if (Array.isArray(json) && json.length > 0) {",
+                  "    pm.collectionVariables.set('faqId', json[0].id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/faq",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "faq"]
+            }
+          }
+        },
+        {
+          "name": "POST Create FAQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Сколько стоит доставка?\",\n  \"answer\": \"Доставка по Алматы — 500 тенге. По Казахстану — от 1500 тенге.\",\n  \"priority\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/faq",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "faq"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update FAQ",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answer\": \"Доставка по Алматы — бесплатная при заказе от 5000 тенге.\",\n  \"priority\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/faq/{{faqId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "faq", "{{faqId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Toggle FAQ",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/faq/{{faqId}}/toggle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "faq", "{{faqId}}", "toggle"]
+            }
+          }
+        },
+        {
+          "name": "DELETE FAQ",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/faq/{{faqId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "faq", "{{faqId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stats",
+      "item": [
+        {
+          "name": "GET Stats 7d",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/stats?period=7d",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "stats"],
+              "query": [{ "key": "period", "value": "7d" }]
+            }
+          }
+        },
+        {
+          "name": "GET Stats 30d",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/stats?period=30d",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "stats"],
+              "query": [{ "key": "period", "value": "30d" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook",
+      "item": [
+        {
+          "name": "GET Verify Webhook",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/webhook?hub.mode=subscribe&hub.verify_token=instabot_webhook_verify_token&hub.challenge=test_challenge",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhook"],
+              "query": [
+                { "key": "hub.mode", "value": "subscribe" },
+                { "key": "hub.verify_token", "value": "instabot_webhook_verify_token" },
+                { "key": "hub.challenge", "value": "test_challenge" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Test Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"userMessage\": \"Привет! Сколько стоит доставка?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/webhook/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "webhook", "test"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conversations",
+      "item": [
+        {
+          "name": "GET Conversations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  if (json.data && json.data.length > 0) {",
+                  "    pm.collectionVariables.set('conversationId', json.data[0].id);",
+                  "    pm.test('First conversationId saved', function() {",
+                  "      pm.expect(json.data[0].id).to.be.a('string');",
+                  "    });",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/conversations?status=open&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "conversations"],
+              "query": [
+                { "key": "status", "value": "open" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/conversations/{{conversationId}}/messages?page=1&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "conversations", "{{conversationId}}", "messages"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Conversation Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/clients/{{clientId}}/conversations/{{conversationId}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "clients", "{{clientId}}", "conversations", "{{conversationId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
